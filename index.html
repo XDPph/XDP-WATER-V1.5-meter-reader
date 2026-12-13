@@ -64,14 +64,14 @@
                 </div>
             </div>
             <div class="flex items-center space-x-2 sm:space-x-3">
-                <button onclick="toggleMobileFrame()" id="preview-toggle-btn" class="hidden sm:inline-flex items-center space-x-1.5 text-xs bg-cyan-950/80 hover:bg-cyan-900 text-cyan-200 px-3 py-1.5 rounded-full border border-cyan-500/30 transition font-medium shadow-sm cursor-pointer">
+                <button onclick="toggleMobileFrame()" id="preview-toggle-btn" class="hidden sm:inline-flex items-center space-x-1.5 text-xs bg-cyan-950/80 hover:bg-cyan-900 text-cyan-200 px-3 py-1.5 rounded-full border border-cyan-500/30 transition font-medium shadow-sm">
                     <span>📱</span>
                     <span id="toggle-btn-text">Mobile View</span>
                 </button>
                 <div id="user-badge" class="hidden flex items-center space-x-3 bg-cyan-950/90 px-3.5 py-1.5 rounded-full border border-cyan-500/30 shadow-inner">
                     <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse shadow-sm shadow-emerald-400"></span>
                     <span id="nav-username" class="text-sm font-medium text-cyan-100"></span>
-                    <button onclick="logout()" class="text-xs text-rose-400 hover:text-rose-300 ml-2 font-semibold cursor-pointer">Logout</button>
+                    <button onclick="logout()" class="text-xs text-rose-400 hover:text-rose-300 ml-2 font-semibold">Logout</button>
                 </div>
             </div>
         </div>
@@ -85,7 +85,7 @@
             <div class="hidden sm:flex absolute top-0 left-1/2 transform -translate-x-1/2 w-32 h-6 bg-cyan-950 rounded-b-2xl z-50 items-center justify-center">
                 <div class="w-12 h-1.5 bg-slate-900 rounded-full"></div>
             </div>
-            <div class="flex-grow overflow-y-auto w-full p-4 sm:pt-10 sm:pb-8 flex flex-col justify-between">
+            <div class="flex-grow overflow-y-auto w-full p-4 sm:pt-10 sm:pb-8">
                 <main class="w-full">
                     <div id="app-content-slot"></div>
                 </main>
@@ -95,31 +95,6 @@
         <!-- Default Desktop View Container -->
         <main id="desktop-view-container" class="flex-grow max-w-4xl w-full mx-auto p-4 sm:p-6">
         </main>
-    </div>
-
-    <!-- Admin Login Modal -->
-    <div id="admin-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-md p-4">
-        <div class="w-full max-w-sm bg-slate-900 border border-amber-500/30 rounded-2xl p-6 shadow-[0_0_35px_rgba(245,158,11,0.15)] relative">
-            <button onclick="closeAdminModal()" class="absolute top-4 right-4 text-slate-400 hover:text-white text-sm font-bold cursor-pointer">✕</button>
-            <div class="text-center mb-5">
-                <div class="inline-flex p-3 bg-amber-500/10 border border-amber-500/30 rounded-2xl text-amber-400 text-2xl mb-2">
-                    🛡️
-                </div>
-                <h3 class="text-xl font-bold text-white">Admin Portal Login</h3>
-                <p class="text-xs text-amber-300/80 mt-1">Authorized Dalcon Staff & Meter Readers Only</p>
-            </div>
-            <form onsubmit="handleAdminLogin(event)" class="space-y-4">
-                <div>
-                    <label class="block text-xs font-semibold uppercase tracking-wider text-amber-400/80 mb-1">Admin Password / PIN</label>
-                    <input type="password" id="admin-pass" required autocomplete="off"
-                        class="w-full bg-slate-950/90 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white text-center tracking-widest focus:outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400 transition">
-                </div>
-                <div id="admin-error" class="text-rose-400 text-xs hidden font-medium text-center bg-rose-500/10 border border-rose-500/20 p-2.5 rounded-xl"></div>
-                <button type="submit" class="w-full bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-500 hover:to-orange-500 text-white font-semibold py-2.5 rounded-xl transition shadow-lg shadow-amber-500/20 cursor-pointer">
-                    Login as Admin
-                </button>
-            </form>
-        </div>
     </div>
 
     <!-- Hidden Template Source for Content -->
@@ -152,15 +127,6 @@
                     Access Portal Dashboard
                 </button>
             </form>
-
-            <!-- Bottom Admin Login Section -->
-            <div class="mt-6 pt-4 border-t border-cyan-500/20 text-center relative z-10">
-                <p class="text-[11px] text-cyan-400/60 mb-2">Staff or Meter Reader?</p>
-                <button type="button" onclick="openAdminModal()" class="w-full bg-slate-950/70 hover:bg-amber-950/40 text-amber-300 border border-amber-500/30 hover:border-amber-400/60 text-xs font-semibold py-2.5 px-4 rounded-xl transition flex items-center justify-center gap-2 cursor-pointer shadow-sm">
-                    <span>🛡️</span>
-                    <span>Admin Login</span>
-                </button>
-            </div>
         </section>
 
         <!-- Dashboard Section -->
@@ -239,19 +205,13 @@
     </div>
 
     <!-- Footer -->
-    <footer class="text-center py-4 text-xs text-cyan-400/60 border-t border-cyan-500/10 mt-auto bg-cyan-950/40 backdrop-blur-md relative z-10 flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-4 px-4">
-        <span>Dalcon Waterworks Management System &copy; 2026 • PROJECT XDP</span>
-        <button onclick="openAdminModal()" class="text-amber-400/80 hover:text-amber-300 underline font-medium cursor-pointer">
-            Admin Login
-        </button>
+    <footer class="text-center py-4 text-xs text-cyan-400/60 border-t border-cyan-500/10 mt-auto bg-cyan-950/40 backdrop-blur-md relative z-10">
+        Dalcon Waterworks Management System &copy; 2026 • PROJECT XDP
     </footer>
 
     <!-- Script Logic -->
     <script>
         const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxbWhsYOnM6huUaJoPyC3SxXFERFwoV477I1yqGBr7lf8Eh9spP8HT5fbDYg-Gr1jA/exec";
-
-        // Admin Passcode
-        const ADMIN_PASSCODE = "052140";
 
         let consumersDB = [];
         let readingsDB = {};
@@ -276,7 +236,7 @@
         }
 
         async function fetchWaterDatabase() {
-            const statusTexts = document.querySelectorAll('#db-status-text');
+            const statusText = document.getElementById('db-status-text');
             try {
                 const consumerResponse = await fetch(`${WEB_APP_URL}?sheet=Consumer_Index`);
                 const consumerResult = await consumerResponse.json();
@@ -302,13 +262,13 @@
                         }
                     }
 
-                    statusTexts.forEach(el => el.textContent = "Enter your registered credentials to access your portal");
+                    if (statusText) statusText.textContent = "Enter your registered credentials to access your portal";
                 } else {
-                    statusTexts.forEach(el => el.textContent = "Error loading database records from sheets.");
+                    if (statusText) statusText.textContent = "Error loading database records from sheets.";
                 }
             } catch (error) {
                 console.error("Database connection error:", error);
-                statusTexts.forEach(el => el.textContent = "Network error connecting to database.");
+                if (statusText) statusText.textContent = "Network error connecting to database.";
             }
         }
 
@@ -382,34 +342,6 @@
             }
             if (loggedInConsumer) {
                 loadDashboard(loggedInConsumer);
-            }
-        }
-
-        /* Admin Modal Functions */
-        function openAdminModal() {
-            document.getElementById('admin-modal').classList.remove('hidden');
-            document.getElementById('admin-error').classList.add('hidden');
-            document.getElementById('admin-pass').value = '';
-            setTimeout(() => document.getElementById('admin-pass').focus(), 100);
-        }
-
-        function closeAdminModal() {
-            document.getElementById('admin-modal').classList.add('hidden');
-        }
-
-        function handleAdminLogin(e) {
-            e.preventDefault();
-            const pass = document.getElementById('admin-pass').value.trim();
-            const errorEl = document.getElementById('admin-error');
-
-            if (pass === ADMIN_PASSCODE) {
-                errorEl.classList.add('hidden');
-                closeAdminModal();
-                // Redirect to your AppSheet Meter Reader App
-                window.location.href = "https://www.appsheet.com/newshortcut/87ae765c-b34a-4743-838b-db42a047f0a4";
-            } else {
-                errorEl.textContent = "Invalid Admin Password / PIN.";
-                errorEl.classList.remove('hidden');
             }
         }
 
