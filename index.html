@@ -4,1431 +4,519 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dalcon Waterworks - Consumer Portal</title>
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tailwind CSS v4 CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
     <!-- Inter Font -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- PWA Meta Tags & Manifest Link -->
+    <meta name="theme-color" content="#030712">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Dalcon Water">
+    <link rel="apple-touch-icon" href="https://placehold.co/192x192/083344/06b6d4?text=💧">
+    <link rel="manifest" id="pwa-manifest">
 
     <style>
-        :root {
-            --bg-deep: #07101d;
-            --bg-mid: #0b192c;
-            --accent-cyan: #38bdf8;
-            --accent-blue: #2563eb;
+        body { font-family: 'Inter', sans-serif; }
+        .aqua-glow {
+            box-shadow: 0 0 25px -5px rgba(6, 182, 212, 0.25);
         }
-
-        body {
-            font-family: 'Inter', sans-serif;
-            background: radial-gradient(circle at 50% 0%, #0d223b 0%, #07101d 55%, #040912 100%);
-            color: #e0f2fe;
-            min-height: 100vh;
+        .aqua-card {
+            background: linear-gradient(135deg, rgba(8, 51, 68, 0.4) 0%, rgba(3, 7, 18, 0.7) 100%);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(6, 182, 212, 0.2);
         }
-
-        .portal-card {
-            background: linear-gradient(160deg, rgba(11, 25, 44, 0.92) 0%, rgba(7, 16, 29, 0.96) 100%);
-            box-shadow: 0 0 38px rgba(37, 99, 235, 0.16), 0 0 18px rgba(56, 189, 248, 0.10);
-            border: 1px solid rgba(56, 189, 248, 0.22);
+        @keyframes floatBubble {
+            0% { transform: translateY(0px) scale(1); opacity: 0.2; }
+            50% { opacity: 0.6; }
+            100% { transform: translateY(-100px) scale(1.2); opacity: 0; }
         }
-
-        .cyber-input {
-            background-color: #060e1a;
-            border: 1px solid rgba(30, 58, 95, 0.95);
-            color: #f8fafc;
-            transition: border-color 0.2s ease, box-shadow 0.2s ease;
-        }
-
-        .cyber-input:focus {
-            outline: none;
-            border-color: #38bdf8;
-            box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.22);
-        }
-
-        .primary-gradient-btn {
-            background: linear-gradient(90deg, #1d4ed8 0%, #2563eb 50%, #3b82f6 100%);
-            box-shadow: 0 6px 20px rgba(37, 99, 235, 0.35);
-            transition: transform 0.15s ease, filter 0.2s ease, box-shadow 0.2s ease;
-        }
-
-        .primary-gradient-btn:hover {
-            filter: brightness(1.08);
-            box-shadow: 0 8px 24px rgba(56, 189, 248, 0.35);
-        }
-
-        .primary-gradient-btn:active {
-            transform: scale(0.99);
-        }
-
-        /* Custom subtle scrollbar */
-        ::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #060e1a;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: rgba(56, 189, 248, 0.25);
-            border-radius: 9999px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: rgba(56, 189, 248, 0.45);
+        .bubble {
+            position: absolute;
+            bottom: -20px;
+            background: rgba(6, 182, 212, 0.3);
+            border-radius: 50%;
+            pointer-events: none;
+            animation: floatBubble 8s infinite ease-in-out;
         }
     </style>
 </head>
-<body class="flex flex-col min-h-screen overflow-x-hidden selection:bg-sky-500/30 selection:text-sky-100">
+<body class="bg-gradient-to-br from-slate-950 via-cyan-950 to-blue-950 text-cyan-50 min-h-screen flex flex-col relative overflow-x-hidden">
 
-    <!-- Top Navigation Bar -->
-    <header class="w-full border-b border-sky-900/40 bg-[#07101d]/85 backdrop-blur-md sticky top-0 z-30">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-            <!-- Brand Left -->
-            <button type="button" onclick="returnToHome()" class="flex items-center gap-3 text-left group cursor-pointer focus:outline-none">
-                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-400 via-blue-500 to-blue-700 flex items-center justify-center shadow-md shadow-blue-600/30 group-hover:scale-105 transition-transform">
-                    <!-- Droplet Icon -->
-                    <svg class="w-5 h-5 text-white drop-shadow" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                        <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
-                    </svg>
+    <!-- Background Bubbles / Water FX -->
+    <div class="absolute inset-0 overflow-hidden pointer-events-none z-0">
+        <div class="bubble w-4 h-4 left-[10%] animate-[floatBubble_7s_infinite]"></div>
+        <div class="bubble w-6 h-6 left-[30%] animate-[floatBubble_10s_infinite_1s]" style="animation-delay: 1s;"></div>
+        <div class="bubble w-3 h-3 left-[65%] animate-[floatBubble_6s_infinite_2s]" style="animation-delay: 2.5s;"></div>
+        <div class="bubble w-5 h-5 left-[85%] animate-[floatBubble_9s_infinite_1.5s]" style="animation-delay: 1.2s;"></div>
+    </div>
+
+    <!-- Header -->
+    <header class="bg-cyan-950/80 backdrop-blur-md border-b border-cyan-500/20 py-4 px-6 shadow-lg relative z-10">
+        <div class="max-w-4xl mx-auto flex justify-between items-center">
+            <div class="flex items-center space-x-3">
+                <div class="bg-gradient-to-tr from-cyan-600 to-blue-500 p-2.5 rounded-xl text-white font-bold text-xl shadow-lg shadow-cyan-500/30">💧</div>
+                <div>
+                    <h1 class="font-bold text-lg tracking-tight text-white flex items-center gap-1.5">
+                        Dalcon Waterworks
+                    </h1>
                 </div>
-                <span class="font-bold text-base sm:text-lg tracking-tight text-slate-100">Dalcon Waterworks</span>
-            </button>
-
-            <!-- Right Controls -->
-            <div class="flex items-center gap-2 sm:gap-3">
-                <div id="session-pill" class="hidden items-center gap-2 bg-slate-900/90 border border-sky-500/30 px-3 py-1.5 rounded-full text-xs">
-                    <span id="session-dot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
-                    <span id="session-label" class="font-semibold text-sky-100 max-w-[120px] sm:max-w-[180px] truncate"></span>
-                    <button type="button" onclick="handleLogout()" class="text-rose-400 hover:text-rose-300 font-semibold ml-1 cursor-pointer">
-                        Logout
-                    </button>
-                </div>
-
-                <!-- Mobile View Toggle Button (matching screenshot pill style) -->
-                <button type="button" id="mobile-view-toggle" onclick="toggleMobilePreview()"
-                    class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium text-slate-200 bg-[#091628] hover:bg-[#0e213b] border border-sky-500/25 shadow-sm transition cursor-pointer">
-                    <span id="mobile-toggle-icon" class="text-sky-400">📱</span>
-                    <span id="mobile-toggle-text">Mobile View</span>
+            </div>
+            <div class="flex items-center space-x-2 sm:space-x-3">
+                <button onclick="toggleMobileFrame()" id="preview-toggle-btn" class="hidden sm:inline-flex items-center space-x-1.5 text-xs bg-cyan-950/80 hover:bg-cyan-900 text-cyan-200 px-3 py-1.5 rounded-full border border-cyan-500/30 transition font-medium shadow-sm cursor-pointer">
+                    <span>📱</span>
+                    <span id="toggle-btn-text">Mobile View</span>
                 </button>
+                <div id="user-badge" class="hidden flex items-center space-x-3 bg-cyan-950/90 px-3.5 py-1.5 rounded-full border border-cyan-500/30 shadow-inner">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse shadow-sm shadow-emerald-400"></span>
+                    <span id="nav-username" class="text-sm font-medium text-cyan-100"></span>
+                    <button onclick="logout()" class="text-xs text-rose-400 hover:text-rose-300 ml-2 font-semibold cursor-pointer">Logout</button>
+                </div>
             </div>
         </div>
     </header>
 
-    <!-- Toast / Status Banner -->
-    <div id="toast-banner" class="hidden fixed top-20 right-4 z-50 max-w-sm bg-slate-900/95 border border-sky-400/40 text-sky-100 px-4 py-3 rounded-xl shadow-2xl text-xs sm:text-sm flex items-center gap-2.5 backdrop-blur-md">
-        <span id="toast-icon">💧</span>
-        <span id="toast-message">Updated</span>
-    </div>
-
-    <!-- Main Viewport Wrapper -->
-    <div id="viewport-outer" class="flex-grow flex items-center justify-center w-full px-3 sm:px-6 py-6 sm:py-10 transition-all duration-300">
-        <!-- Phone Frame (active when Mobile View is toggled) -->
-        <div id="device-container" class="w-full max-w-6xl transition-all duration-300">
-            <!-- Dynamic App Views Render Here -->
-            <div id="app-root" class="w-full"></div>
+    <!-- Outer Wrapper / Mobile Frame Container -->
+    <div id="viewport-wrapper" class="flex-grow flex items-center justify-center p-0 sm:p-6 transition-all duration-300 relative z-10">
+        
+        <!-- Smartphone Frame -->
+        <div id="phone-frame" class="hidden w-full sm:max-w-[390px] h-auto sm:h-[844px] bg-slate-950 sm:border-[12px] sm:border-cyan-950 sm:rounded-[48px] shadow-2xl shadow-cyan-950/80 flex flex-col relative overflow-hidden transition-all">
+            <div class="hidden sm:flex absolute top-0 left-1/2 transform -translate-x-1/2 w-32 h-6 bg-cyan-950 rounded-b-2xl z-50 items-center justify-center">
+                <div class="w-12 h-1.5 bg-slate-900 rounded-full"></div>
+            </div>
+            <div class="flex-grow overflow-y-auto w-full p-4 sm:pt-10 sm:pb-8 flex flex-col justify-between">
+                <main class="w-full">
+                    <div id="app-content-slot"></div>
+                </main>
+            </div>
         </div>
+
+        <!-- Default Desktop View Container -->
+        <main id="desktop-view-container" class="flex-grow max-w-4xl w-full mx-auto p-4 sm:p-6">
+        </main>
     </div>
 
     <!-- Admin Login Modal -->
-    <div id="admin-login-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="portal-card w-full max-w-sm rounded-2xl p-6 relative">
-            <button type="button" onclick="closeAdminModal()" aria-label="Close Admin Login"
-                class="absolute top-4 right-4 text-slate-400 hover:text-white text-sm font-bold w-7 h-7 rounded-lg hover:bg-slate-800/80 flex items-center justify-center cursor-pointer">
-                ✕
-            </button>
-
+    <div id="admin-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-md p-4">
+        <div class="w-full max-w-sm bg-slate-900 border border-amber-500/30 rounded-2xl p-6 shadow-[0_0_35px_rgba(245,158,11,0.15)] relative">
+            <button onclick="closeAdminModal()" class="absolute top-4 right-4 text-slate-400 hover:text-white text-sm font-bold cursor-pointer">✕</button>
             <div class="text-center mb-5">
-                <div class="w-11 h-11 mx-auto rounded-xl bg-amber-500/15 border border-amber-400/30 text-amber-300 flex items-center justify-center text-xl mb-2.5">
+                <div class="inline-flex p-3 bg-amber-500/10 border border-amber-500/30 rounded-2xl text-amber-400 text-2xl mb-2">
                     🛡️
                 </div>
-                <h3 class="text-lg font-bold text-white">Admin Login</h3>
-                <p class="text-xs text-slate-400 mt-1">Manage consumer bills, meter readings &amp; payments</p>
+                <h3 class="text-xl font-bold text-white">Admin Portal Login</h3>
+                <p class="text-xs text-amber-300/80 mt-1">Authorized Dalcon Staff & Meter Readers Only</p>
             </div>
-
-            <form id="admin-login-form" onsubmit="submitAdminLogin(event)" class="space-y-4">
+            <form onsubmit="handleAdminLogin(event)" class="space-y-4">
                 <div>
-                    <label for="admin-pin-input" class="block text-[11px] font-semibold uppercase tracking-wider text-sky-400/90 mb-1.5">
-                        Admin Password / PIN
-                    </label>
-                    <input type="password" id="admin-pin-input" required autocomplete="off" placeholder="Enter PIN (default: 052140)"
-                        class="cyber-input w-full rounded-xl px-3.5 py-2.5 text-sm">
-                    <p class="text-[11px] text-slate-400 mt-1.5">Demo Admin PIN: <span class="text-amber-300 font-mono font-semibold">052140</span></p>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-amber-400/80 mb-1">Admin Password / PIN</label>
+                    <input type="password" id="admin-pass" required autocomplete="off"
+                        class="w-full bg-slate-950/90 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white text-center tracking-widest focus:outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400 transition">
                 </div>
-
-                <div id="admin-login-error" class="hidden text-xs text-rose-300 bg-rose-500/15 border border-rose-500/30 rounded-xl p-2.5 text-center"></div>
-
-                <button type="submit" class="w-full py-2.5 px-4 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-500 hover:to-orange-500 shadow-lg shadow-amber-600/20 transition cursor-pointer">
-                    Open Admin Dashboard
+                <div id="admin-error" class="text-rose-400 text-xs hidden font-medium text-center bg-rose-500/10 border border-rose-500/20 p-2.5 rounded-xl"></div>
+                <button type="submit" class="w-full bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-500 hover:to-orange-500 text-white font-semibold py-2.5 rounded-xl transition shadow-lg shadow-amber-500/20 cursor-pointer">
+                    Login as Admin
                 </button>
             </form>
         </div>
     </div>
 
-    <!-- Footer (matching screenshot bottom bar) -->
-    <footer class="w-full py-4 px-4 text-center text-xs text-slate-400/80 border-t border-sky-900/30 bg-[#060d18]/70 backdrop-blur-sm mt-auto">
-        <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
-            <span>Dalcon Waterworks Management System &copy; 2026 &bull; PROJECT XDP</span>
-            <button type="button" onclick="openAdminModal()" class="text-amber-300/90 hover:text-amber-200 underline underline-offset-2 font-medium cursor-pointer">
-                Admin Login
-            </button>
-        </div>
+    <!-- Hidden Template Source for Content -->
+    <div id="app-source" class="hidden">
+        <!-- Login Card -->
+        <section id="login-section" class="max-w-md mx-auto mt-6 sm:mt-12 bg-slate-900/90 backdrop-blur-xl border border-cyan-500/30 rounded-2xl p-6 sm:p-8 shadow-[0_0_30px_rgba(6,182,212,0.15)] relative overflow-hidden">
+            <div class="absolute -top-24 -right-24 w-48 h-48 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="absolute -bottom-24 -left-24 w-48 h-48 bg-blue-600/10 rounded-full blur-3xl pointer-events-none"></div>
+
+            <div class="text-center mb-6 relative z-10">
+                <div class="inline-flex p-3 bg-cyan-500/10 border border-cyan-500/20 rounded-2xl text-cyan-400 text-2xl mb-2 shadow-inner">
+                    💧
+                </div>
+                <h2 class="text-2xl font-bold tracking-tight text-white">Consumer Login</h2>
+                <p id="db-status-text" class="text-xs text-cyan-400/80 mt-1">Connecting to live Google Sheet database...</p>
+            </div>
+            <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4 relative z-10">
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-cyan-400/80 mb-1">Full Name</label>
+                    <input type="text" id="login-name" required autocomplete="off"
+                        class="w-full bg-slate-950/80 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 transition">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-cyan-400/80 mb-1">Password / PIN</label>
+                    <input type="password" id="login-pass" required autocomplete="current-password"
+                        class="w-full bg-slate-950/80 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 transition">
+                </div>
+                <div id="login-error" class="text-rose-400 text-xs hidden font-medium text-center bg-rose-500/10 border border-rose-500/20 p-2.5 rounded-xl"></div>
+                <button type="submit" id="login-btn" class="w-full bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white font-semibold py-3 rounded-xl transition shadow-lg shadow-cyan-500/20 cursor-pointer">
+                    Access Portal Dashboard
+                </button>
+            </form>
+
+            <!-- Bottom Admin Login Section -->
+            <div class="mt-6 pt-4 border-t border-cyan-500/20 text-center relative z-10">
+                <p class="text-[11px] text-cyan-400/60 mb-2">Staff or Meter Reader?</p>
+                <button type="button" onclick="openAdminModal()" class="w-full bg-slate-950/70 hover:bg-amber-950/40 text-amber-300 border border-amber-500/30 hover:border-amber-400/60 text-xs font-semibold py-2.5 px-4 rounded-xl transition flex items-center justify-center gap-2 cursor-pointer shadow-sm">
+                    <span>🛡️</span>
+                    <span>Admin Login</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- Dashboard Section -->
+        <section id="dashboard-section" class="hidden space-y-6">
+            <div class="bg-gradient-to-r from-cyan-900/40 via-blue-900/30 to-slate-900/60 border border-cyan-500/30 rounded-2xl p-6 shadow-xl backdrop-blur-md aqua-glow">
+                <div class="flex flex-col gap-5">
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
+                        <div>
+                            <span class="bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 text-xs font-semibold px-3 py-1 rounded-full uppercase tracking-wider">Latest Water Reading</span>
+                            <h3 id="latest-month" class="text-xl font-bold text-white mt-2">-</h3>
+                            <p class="text-xs text-cyan-300/80 mt-0.5">Reading Date: <span id="latest-date" class="text-cyan-100 font-medium">-</span></p>
+                        </div>
+                        <div class="text-left sm:text-right mt-2 sm:mt-0">
+                            <p class="text-[10px] uppercase font-semibold text-cyan-400">Current Charge</p>
+                            <p id="latest-amount" class="text-2xl font-bold text-emerald-300">-</p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-3 bg-slate-950/80 p-4 rounded-xl border border-cyan-500/20 shadow-inner">
+                        <div class="text-center border-r border-cyan-500/20 pr-2">
+                            <p class="text-[10px] sm:text-xs uppercase font-semibold text-cyan-400">Previous Reading</p>
+                            <p id="latest-prev" class="text-base sm:text-xl font-bold text-cyan-200 mt-1">-</p>
+                        </div>
+                        <div class="text-center border-r border-cyan-500/20 px-2">
+                            <p class="text-[10px] sm:text-xs uppercase font-semibold text-cyan-400">Current Reading</p>
+                            <p id="latest-pres" class="text-base sm:text-xl font-bold text-white mt-1">-</p>
+                        </div>
+                        <div class="text-center pl-2">
+                            <p class="text-[10px] sm:text-xs uppercase font-semibold text-cyan-400">Consumption</p>
+                            <p id="latest-consumption" class="text-base sm:text-xl font-bold text-cyan-300 mt-1">- cu.m</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="aqua-card p-5 rounded-2xl shadow-md border border-cyan-500/20 flex justify-between items-center">
+                <div>
+                    <p class="text-xs font-semibold text-cyan-400 uppercase tracking-wider">ARREARS</p>
+                    <p id="disp-arrears" class="text-2xl font-bold text-amber-300 mt-1">₱0.00</p>
+                </div>
+                <div class="text-right">
+                    <p class="text-xs font-semibold text-cyan-400 uppercase tracking-wider">Total Due</p>
+                    <p id="disp-balance" class="text-2xl font-bold text-emerald-300 mt-1">₱0.00</p>
+                </div>
+            </div>
+
+            <div class="aqua-card rounded-2xl shadow-lg border border-cyan-500/20 overflow-hidden">
+                <div class="p-4 border-b border-cyan-500/20 flex justify-between items-center bg-cyan-950/30">
+                    <div>
+                        <h3 class="font-bold text-base text-white">Billing History</h3>
+                        <p class="text-[11px] text-cyan-300/80">Chronological water meter records</p>
+                    </div>
+                    <span id="history-count" class="text-xs bg-cyan-500/20 text-cyan-200 border border-cyan-500/30 px-2.5 py-1 rounded-full font-medium">0 records</span>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                        <thead>
+                            <tr class="bg-cyan-950/60 text-[10px] font-semibold text-cyan-300 uppercase tracking-wider border-b border-cyan-500/20">
+                                <th class="py-2.5 px-3">Reading Date</th>
+                                <th class="py-2.5 px-3">Prev</th>
+                                <th class="py-2.5 px-3">Curr</th>
+                                <th class="py-2.5 px-3">Consumption</th>
+                                <th class="py-2.5 px-3">Current Charge</th>
+                                <th class="py-2.5 px-3">Arrears</th>
+                                <th class="py-2.5 px-3">Amount Due</th>
+                                <th class="py-2.5 px-3">Amount Paid</th>
+                                <th class="py-2.5 px-3">Balance Due</th>
+                            </tr>
+                        </thead>
+                        <tbody id="history-table-body" class="divide-y divide-cyan-500/10">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Footer -->
+    <footer class="text-center py-4 text-xs text-cyan-400/60 border-t border-cyan-500/10 mt-auto bg-cyan-950/40 backdrop-blur-md relative z-10 flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-4 px-4">
+        <span>Dalcon Waterworks Management System &copy; 2026 • PROJECT XDP</span>
+        <button onclick="openAdminModal()" class="text-amber-400/80 hover:text-amber-300 underline font-medium cursor-pointer">
+            Admin Login
+        </button>
     </footer>
 
+    <!-- Script Logic -->
     <script>
-        /**
-         * Dalcon Waterworks Portal State & Persistence Keys
-         */
-        const STORAGE_KEYS = {
-            CONSUMERS: 'dalcon_water_consumers_v1',
-            RECORDS: 'dalcon_water_records_v1',
-            SESSION: 'dalcon_water_session_v1',
-            SHEET_CONFIG: 'dalcon_water_sheet_config_v1',
-            MOBILE_VIEW: 'dalcon_water_mobile_view_v1'
-        };
+        const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxbWhsYOnM6huUaJoPyC3SxXFERFwoV477I1yqGBr7lf8Eh9spP8HT5fbDYg-Gr1jA/exec";
 
-        const ADMIN_PIN = '052140';
-        const DEFAULT_RATE_PER_CUM = 25.00; // ₱25.00 per cu.m sample tier
+        // Admin Passcode
+        const ADMIN_PASSCODE = "052140";
 
-        /**
-         * Seed Consumers (Case-insensitive name match; PIN required)
-         */
-        const SEED_CONSUMERS = [
-            {
-                accountNo: 'DW-1001',
-                fullName: 'JUAN DELA CRUZ',
-                pin: '1111',
-                purok: 'Purok 3, Poblacion, Esperanza',
-                meterNo: 'MTR-88412',
-                status: 'Active'
-            },
-            {
-                accountNo: 'DW-1002',
-                fullName: 'MARIA SANTOS',
-                pin: '2222',
-                purok: 'Purok 1, San Vicente, Esperanza',
-                meterNo: 'MTR-88419',
-                status: 'Active'
-            },
-            {
-                accountNo: 'DW-1003',
-                fullName: 'CARLOS REYES',
-                pin: '3333',
-                purok: 'Purok 5, Dakok, Esperanza',
-                meterNo: 'MTR-88427',
-                status: 'Active'
-            }
-        ];
+        let consumersDB = [];
+        let readingsDB = {};
+        let isMobileView = false;
+        let loggedInConsumer = null;
 
-        /**
-         * Seed Billing, Meter Reading & Payment Records
-         */
-        const SEED_RECORDS = [
-            {
-                id: 'BILL-2026-10-1001',
-                accountNo: 'DW-1001',
-                fullName: 'JUAN DELA CRUZ',
-                billingMonth: 'October 2026',
-                readingDate: '2026-10-18',
-                prevReading: 120,
-                currReading: 134,
-                consumption: 14,
-                currentBill: 350.00,
-                arrears: 0.00,
-                amountPaid: 350.00,
-                orNumber: 'OR-90411',
-                paymentDate: '2026-10-22'
-            },
-            {
-                id: 'BILL-2026-11-1001',
-                accountNo: 'DW-1001',
-                fullName: 'JUAN DELA CRUZ',
-                billingMonth: 'November 2026',
-                readingDate: '2026-11-18',
-                prevReading: 134,
-                currReading: 150,
-                consumption: 16,
-                currentBill: 400.00,
-                arrears: 0.00,
-                amountPaid: 200.00,
-                orNumber: 'OR-90518',
-                paymentDate: '2026-11-24'
-            },
-            {
-                id: 'BILL-2026-12-1001',
-                accountNo: 'DW-1001',
-                fullName: 'JUAN DELA CRUZ',
-                billingMonth: 'December 2026',
-                readingDate: '2026-12-12',
-                prevReading: 150,
-                currReading: 165,
-                consumption: 15,
-                currentBill: 375.00,
-                arrears: 200.00,
-                amountPaid: 0.00,
-                orNumber: '',
-                paymentDate: ''
-            },
-            {
-                id: 'BILL-2026-11-1002',
-                accountNo: 'DW-1002',
-                fullName: 'MARIA SANTOS',
-                billingMonth: 'November 2026',
-                readingDate: '2026-11-17',
-                prevReading: 88,
-                currReading: 100,
-                consumption: 12,
-                currentBill: 300.00,
-                arrears: 0.00,
-                amountPaid: 300.00,
-                orNumber: 'OR-90490',
-                paymentDate: '2026-11-20'
-            },
-            {
-                id: 'BILL-2026-12-1002',
-                accountNo: 'DW-1002',
-                fullName: 'MARIA SANTOS',
-                billingMonth: 'December 2026',
-                readingDate: '2026-12-12',
-                prevReading: 100,
-                currReading: 114,
-                consumption: 14,
-                currentBill: 350.00,
-                arrears: 0.00,
-                amountPaid: 350.00,
-                orNumber: 'OR-90602',
-                paymentDate: '2026-12-13'
-            },
-            {
-                id: 'BILL-2026-11-1003',
-                accountNo: 'DW-1003',
-                fullName: 'CARLOS REYES',
-                billingMonth: 'November 2026',
-                readingDate: '2026-11-19',
-                prevReading: 210,
-                currReading: 232,
-                consumption: 22,
-                currentBill: 550.00,
-                arrears: 100.00,
-                amountPaid: 0.00,
-                orNumber: '',
-                paymentDate: ''
-            },
-            {
-                id: 'BILL-2026-12-1003',
-                accountNo: 'DW-1003',
-                fullName: 'CARLOS REYES',
-                billingMonth: 'December 2026',
-                readingDate: '2026-12-12',
-                prevReading: 232,
-                currReading: 250,
-                consumption: 18,
-                currentBill: 450.00,
-                arrears: 650.00,
-                amountPaid: 400.00,
-                orNumber: 'OR-90615',
-                paymentDate: '2026-12-13'
-            }
-        ];
-
-        /**
-         * Application State
-         */
-        let state = {
-            consumers: [],
-            records: [],
-            session: null, // { role: 'consumer' | 'admin', accountNo?: string, fullName?: string }
-            sheetConfig: {
-                webAppUrl: '',
-                sheetId: ''
-            },
-            mobilePreview: false,
-            adminSearch: '',
-            adminAccountFilter: 'ALL',
-            editingRecordId: null
-        };
-
-        /**
-         * Currency & Status Helpers
-         */
-        function round2(val) {
-            return Math.round((Number(val) || 0) * 100) / 100;
+        function formatDate(dateStr) {
+            if (!dateStr) return "-";
+            const d = new Date(dateStr);
+            if (isNaN(d.getTime())) return dateStr;
+            const mm = String(d.getUTCMonth() + 1).padStart(2, '0');
+            const dd = String(d.getUTCDate()).padStart(2, '0');
+            const yyyy = d.getUTCFullYear();
+            return `${mm}-${dd}-${yyyy}`;
         }
 
-        function formatPeso(amount) {
-            const num = Number(amount) || 0;
-            return '₱' + num.toLocaleString('en-PH', {
-                minimumFractionDigits: 2,
-                maximumFractionDigits: 2
-            });
+        function isZeroBalance(val) {
+            if (!val) return true;
+            const cleanVal = String(val).replace(/[^\d.-]/g, '');
+            const num = parseFloat(cleanVal);
+            return isNaN(num) || num === 0;
         }
 
-        function computeTotalDue(record) {
-            const bill = round2(record.currentBill);
-            const arrears = round2(record.arrears);
-            return round2(bill + arrears);
-        }
-
-        function computeRemainingBalance(record) {
-            const totalDue = computeTotalDue(record);
-            const paid = round2(record.amountPaid);
-            return round2(Math.max(0, totalDue - paid));
-        }
-
-        /**
-         * Required Payment Status Rule:
-         * - 'PAID' if paid >= totalDue - 0.01 (and totalDue > 0, or paid > 0)
-         * - 'PARTIAL' if paid > 0 and < totalDue - 0.01
-         * - 'UNPAID' if paid <= 0
-         */
-        function computePaymentStatus(amountPaid, totalDue) {
-            const paid = round2(amountPaid);
-            const due = round2(totalDue);
-
-            if (paid <= 0) {
-                return 'UNPAID';
-            }
-            if (paid >= due - 0.01) {
-                return 'PAID';
-            }
-            return 'PARTIAL';
-        }
-
-        function getStatusBadgeHtml(status) {
-            if (status === 'PAID') {
-                return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-400/35">● PAID</span>`;
-            }
-            if (status === 'PARTIAL') {
-                return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-300 border border-amber-400/35">◐ PARTIAL</span>`;
-            }
-            return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-500/15 text-rose-300 border border-rose-400/35">○ UNPAID</span>`;
-        }
-
-        function showToast(message, icon = '💧') {
-            const banner = document.getElementById('toast-banner');
-            const msgEl = document.getElementById('toast-message');
-            const iconEl = document.getElementById('toast-icon');
-            if (!banner || !msgEl || !iconEl) return;
-
-            iconEl.textContent = icon;
-            msgEl.textContent = message;
-            banner.classList.remove('hidden');
-
-            clearTimeout(window.__dalconToastTimer);
-            window.__dalconToastTimer = setTimeout(() => {
-                banner.classList.add('hidden');
-            }, 3200);
-        }
-
-        /**
-         * Persistence Load & Save
-         */
-        function loadState() {
+        async function fetchWaterDatabase() {
+            const statusTexts = document.querySelectorAll('#db-status-text');
             try {
-                const rawConsumers = localStorage.getItem(STORAGE_KEYS.CONSUMERS);
-                const rawRecords = localStorage.getItem(STORAGE_KEYS.RECORDS);
-                const rawSession = localStorage.getItem(STORAGE_KEYS.SESSION);
-                const rawConfig = localStorage.getItem(STORAGE_KEYS.SHEET_CONFIG);
-                const rawMobile = localStorage.getItem(STORAGE_KEYS.MOBILE_VIEW);
+                const consumerResponse = await fetch(`${WEB_APP_URL}?sheet=Consumer_Index`);
+                const consumerResult = await consumerResponse.json();
 
-                state.consumers = rawConsumers ? JSON.parse(rawConsumers) : structuredClone(SEED_CONSUMERS);
-                state.records = rawRecords ? JSON.parse(rawRecords) : structuredClone(SEED_RECORDS);
-                state.session = rawSession ? JSON.parse(rawSession) : null;
-                state.sheetConfig = rawConfig ? JSON.parse(rawConfig) : { webAppUrl: '', sheetId: '' };
-                state.mobilePreview = rawMobile === 'true';
+                const appDataResponse = await fetch(`${WEB_APP_URL}?sheet=APP%20DATA`);
+                const appDataResult = await appDataResponse.json();
 
-                if (!Array.isArray(state.consumers) || state.consumers.length === 0) {
-                    state.consumers = structuredClone(SEED_CONSUMERS);
-                }
-                if (!Array.isArray(state.records) || state.records.length === 0) {
-                    state.records = structuredClone(SEED_RECORDS);
-                }
-            } catch (err) {
-                console.error('Error loading stored state:', err);
-                state.consumers = structuredClone(SEED_CONSUMERS);
-                state.records = structuredClone(SEED_RECORDS);
-            }
-        }
+                if (consumerResult.status === "success" && appDataResult.status === "success") {
+                    processDatabase(consumerResult.data, appDataResult.data);
 
-        function saveState() {
-            try {
-                localStorage.setItem(STORAGE_KEYS.CONSUMERS, JSON.stringify(state.consumers));
-                localStorage.setItem(STORAGE_KEYS.RECORDS, JSON.stringify(state.records));
-                if (state.session) {
-                    localStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify(state.session));
+                    const savedSession = localStorage.getItem('dalcon_session');
+                    if (savedSession) {
+                        try {
+                            const sessionData = JSON.parse(savedSession);
+                            const freshMatch = consumersDB.find(c => c.Account_No === sessionData.consumer.Account_No);
+                            if (freshMatch) {
+                                loggedInConsumer = freshMatch;
+                                loadDashboard(freshMatch);
+                                return;
+                            }
+                        } catch (err) {
+                            localStorage.removeItem('dalcon_session');
+                        }
+                    }
+
+                    statusTexts.forEach(el => el.textContent = "Enter your registered credentials to access your portal");
                 } else {
-                    localStorage.removeItem(STORAGE_KEYS.SESSION);
+                    statusTexts.forEach(el => el.textContent = "Error loading database records from sheets.");
                 }
-                localStorage.setItem(STORAGE_KEYS.SHEET_CONFIG, JSON.stringify(state.sheetConfig));
-                localStorage.setItem(STORAGE_KEYS.MOBILE_VIEW, String(state.mobilePreview));
-            } catch (err) {
-                console.error('Error saving state:', err);
+            } catch (error) {
+                console.error("Database connection error:", error);
+                statusTexts.forEach(el => el.textContent = "Network error connecting to database.");
             }
         }
 
-        function resetDemoData() {
-            state.consumers = structuredClone(SEED_CONSUMERS);
-            state.records = structuredClone(SEED_RECORDS);
-            state.editingRecordId = null;
-            state.adminAccountFilter = 'ALL';
-            state.adminSearch = '';
-            saveState();
-            renderApp();
-            showToast('Demo consumers and billing records restored.', '🔄');
-        }
+        function processDatabase(consumerRows, appDataRows) {
+            const consumerMap = new Map();
+            readingsDB = {};
 
-        /**
-         * Mobile Frame Toggle
-         */
-        function applyMobilePreviewLayout() {
-            const outer = document.getElementById('viewport-outer');
-            const deviceBox = document.getElementById('device-container');
-            const toggleText = document.getElementById('mobile-toggle-text');
-            const toggleIcon = document.getElementById('mobile-toggle-icon');
+            consumerRows.forEach(row => {
+                const accNo = row.ACCOUNT_NO || row.ACCOUNTNO || row.ACCOUNT;
+                const name = row.FULL_NAME || row.FULLNAME || row.NAME;
+                const pass = row.PASSEND || row.PIN || row.PASSWORD || "0000";
 
-            if (state.mobilePreview) {
-                outer.classList.add('py-4', 'sm:py-6');
-                deviceBox.className = 'w-full max-w-[395px] min-h-[720px] bg-[#060d18] border-[10px] border-[#11233d] rounded-[42px] shadow-[0_25px_70px_rgba(0,0,0,0.75)] p-4 sm:p-5 overflow-y-auto transition-all duration-300';
-                if (toggleText) toggleText.textContent = 'Desktop View';
-                if (toggleIcon) toggleIcon.textContent = '🖥️';
-            } else {
-                outer.classList.remove('py-4');
-                deviceBox.className = 'w-full max-w-6xl transition-all duration-300';
-                if (toggleText) toggleText.textContent = 'Mobile View';
-                if (toggleIcon) toggleIcon.textContent = '📱';
-            }
-        }
+                if (!accNo || !name) return;
 
-        function toggleMobilePreview() {
-            state.mobilePreview = !state.mobilePreview;
-            saveState();
-            applyMobilePreviewLayout();
-        }
+                consumerMap.set(String(accNo).trim(), {
+                    Account_No: String(accNo).trim(),
+                    Full_Name: String(name).trim().toUpperCase(),
+                    PASSEND: String(pass).trim(),
+                    Balance_Due: row.BALANCE_DUE || row.BALANCE || "₱0.00"
+                });
+            });
 
-        /**
-         * Header Session Pill
-         */
-        function updateHeaderSession() {
-            const pill = document.getElementById('session-pill');
-            const dot = document.getElementById('session-dot');
-            const label = document.getElementById('session-label');
+            appDataRows.forEach(row => {
+                const accNo = row.ACCOUNT_NO || row.ACCOUNTNO || row.ACCOUNT;
+                if (!accNo) return;
 
-            if (!pill || !dot || !label) return;
-
-            if (!state.session) {
-                pill.classList.add('hidden');
-                pill.classList.remove('flex');
-                return;
-            }
-
-            pill.classList.remove('hidden');
-            pill.classList.add('flex');
-
-            if (state.session.role === 'admin') {
-                dot.className = 'w-2 h-2 rounded-full bg-amber-400';
-                label.textContent = 'ADMIN';
-            } else {
-                dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
-                label.textContent = state.session.fullName || 'Consumer';
-            }
-        }
-
-        function returnToHome() {
-            if (!state.session) {
-                renderApp();
-            } else {
-                renderApp();
-            }
-        }
-
-        function handleLogout() {
-            state.session = null;
-            state.editingRecordId = null;
-            saveState();
-            renderApp();
-            showToast('Logged out cleanly.', '👋');
-        }
-
-        /**
-         * Consumer Login
-         */
-        function handleConsumerLogin(event) {
-            event.preventDefault();
-            const nameInput = document.getElementById('consumer-name-input');
-            const pinInput = document.getElementById('consumer-pin-input');
-            const errBox = document.getElementById('consumer-login-error');
-
-            const enteredName = (nameInput?.value || '').trim().toUpperCase();
-            const enteredPin = (pinInput?.value || '').trim();
-
-            const match = state.consumers.find(
-                c => c.fullName.trim().toUpperCase() === enteredName && String(c.pin).trim() === enteredPin
-            );
-
-            if (!match) {
-                if (errBox) {
-                    errBox.textContent = 'Invalid Full Name or Password / PIN. Try "JUAN DELA CRUZ" with PIN "1111".';
-                    errBox.classList.remove('hidden');
+                const cleanAccNo = String(accNo).trim();
+                if (!readingsDB[cleanAccNo]) readingsDB[cleanAccNo] = [];
+                
+                if (row.READING_DATE || row.CURR_READING || row.BILLING_MONTH) {
+                    readingsDB[cleanAccNo].push({
+                        Billing_Month: row.BILLING_MONTH || "Current Billing",
+                        Reading_Date: row.READING_DATE || new Date().toISOString().split('T')[0],
+                        Prev_Reading: Number(row.PREV_READING || 0),
+                        Curr_Reading: Number(row.CURR_READING || 0),
+                        Consumption: Number(row.CONSUMPTION || 0),
+                        Current_Charge: row.CURRENT_CHARGE || "₱0.00",
+                        Arrears: row.ARREARS || "₱0.00",
+                        Amount_Due: row.AMOUNT_DUE || row.TOTAL_DUE || "₱0.00",
+                        Amount_Paid: row.AMOUNT_PAID || "₱0.00",
+                        Balance_Due: row.BALANCE_DUE || "₱0.00"
+                    });
                 }
-                return;
+            });
+
+            consumersDB = Array.from(consumerMap.values());
+        }
+
+        function initApp() {
+            const source = document.getElementById('app-source').innerHTML;
+            document.getElementById('desktop-view-container').innerHTML = source;
+            document.getElementById('app-content-slot').innerHTML = source;
+            
+            fetchWaterDatabase();
+        }
+
+        function toggleMobileFrame() {
+            isMobileView = !isMobileView;
+            const phoneFrame = document.getElementById('phone-frame');
+            const desktopContainer = document.getElementById('desktop-view-container');
+            const btnText = document.getElementById('toggle-btn-text');
+
+            if (isMobileView) {
+                phoneFrame.classList.remove('hidden');
+                desktopContainer.classList.add('hidden');
+                btnText.textContent = "Desktop View";
+            } else {
+                phoneFrame.classList.add('hidden');
+                desktopContainer.classList.remove('hidden');
+                btnText.textContent = "Mobile View";
             }
-
-            if (errBox) errBox.classList.add('hidden');
-            state.session = {
-                role: 'consumer',
-                accountNo: match.accountNo,
-                fullName: match.fullName
-            };
-            saveState();
-            renderApp();
-            showToast(`Welcome back, ${match.fullName}!`, '💧');
+            if (loggedInConsumer) {
+                loadDashboard(loggedInConsumer);
+            }
         }
 
-        function fillQuickConsumer(fullName, pin) {
-            const nameEl = document.getElementById('consumer-name-input');
-            const pinEl = document.getElementById('consumer-pin-input');
-            if (nameEl) nameEl.value = fullName;
-            if (pinEl) pinEl.value = pin;
-        }
-
-        /**
-         * Admin Login Modal
-         */
+        /* Admin Modal Functions */
         function openAdminModal() {
-            const modal = document.getElementById('admin-login-modal');
-            const errBox = document.getElementById('admin-login-error');
-            const pinInput = document.getElementById('admin-pin-input');
-            if (errBox) errBox.classList.add('hidden');
-            if (pinInput) pinInput.value = '';
-            if (modal) {
-                modal.classList.remove('hidden');
-                setTimeout(() => pinInput?.focus(), 60);
-            }
+            document.getElementById('admin-modal').classList.remove('hidden');
+            document.getElementById('admin-error').classList.add('hidden');
+            document.getElementById('admin-pass').value = '';
+            setTimeout(() => document.getElementById('admin-pass').focus(), 100);
         }
 
         function closeAdminModal() {
-            const modal = document.getElementById('admin-login-modal');
-            if (modal) modal.classList.add('hidden');
+            document.getElementById('admin-modal').classList.add('hidden');
         }
 
-        function submitAdminLogin(event) {
-            event.preventDefault();
-            const pinInput = document.getElementById('admin-pin-input');
-            const errBox = document.getElementById('admin-login-error');
-            const pin = (pinInput?.value || '').trim();
+        function handleAdminLogin(e) {
+            e.preventDefault();
+            const pass = document.getElementById('admin-pass').value.trim();
+            const errorEl = document.getElementById('admin-error');
 
-            if (pin !== ADMIN_PIN) {
-                if (errBox) {
-                    errBox.textContent = 'Incorrect Admin PIN. Use 052140.';
-                    errBox.classList.remove('hidden');
-                }
-                return;
-            }
-
-            closeAdminModal();
-            state.session = { role: 'admin', fullName: 'ADMIN' };
-            state.editingRecordId = null;
-            saveState();
-            renderApp();
-            showToast('Admin Dashboard unlocked.', '🛡️');
-        }
-
-        /**
-         * Admin Editor & Payment Auto-Status Logic
-         */
-        function autoCalculateAdminEditor() {
-            const prevEl = document.getElementById('ed-prev-reading');
-            const currEl = document.getElementById('ed-curr-reading');
-            const consEl = document.getElementById('ed-consumption');
-            const billEl = document.getElementById('ed-current-bill');
-            const arrearsEl = document.getElementById('ed-arrears');
-            const totalDueEl = document.getElementById('ed-total-due');
-            const paidEl = document.getElementById('ed-amount-paid');
-            const balEl = document.getElementById('ed-balance-due');
-            const statusEl = document.getElementById('ed-payment-status');
-            const statusHintEl = document.getElementById('ed-status-hint');
-
-            if (!currEl || !billEl || !arrearsEl || !paidEl || !statusEl) return;
-
-            const prev = Math.max(0, Number(prevEl?.value) || 0);
-            const curr = Math.max(0, Number(currEl.value) || 0);
-
-            if (document.activeElement === currEl || document.activeElement === prevEl) {
-                const diff = Math.max(0, round2(curr - prev));
-                if (consEl) consEl.value = diff;
-                if (billEl && !billEl.dataset.manualOverride) {
-                    billEl.value = round2(diff * DEFAULT_RATE_PER_CUM).toFixed(2);
-                }
-            }
-
-            const currentBill = round2(billEl.value);
-            const arrears = round2(arrearsEl.value);
-            const totalDue = round2(currentBill + arrears);
-            const amountPaid = round2(paidEl.value);
-            const balanceDue = round2(Math.max(0, totalDue - amountPaid));
-            const autoStatus = computePaymentStatus(amountPaid, totalDue);
-
-            if (totalDueEl) totalDueEl.textContent = formatPeso(totalDue);
-            if (balEl) balEl.textContent = formatPeso(balanceDue);
-            statusEl.value = autoStatus;
-
-            if (statusHintEl) {
-                if (autoStatus === 'PAID') {
-                    statusHintEl.className = 'text-xs font-semibold text-emerald-300';
-                    statusHintEl.textContent = `Full amount covered (${formatPeso(amountPaid)} >= ${formatPeso(totalDue)}) → Auto-set to PAID`;
-                } else if (autoStatus === 'PARTIAL') {
-                    statusHintEl.className = 'text-xs font-semibold text-amber-300';
-                    statusHintEl.textContent = `Partial payment (${formatPeso(amountPaid)} of ${formatPeso(totalDue)}) → Auto-set to PARTIAL`;
-                } else {
-                    statusHintEl.className = 'text-xs font-semibold text-rose-300';
-                    statusHintEl.textContent = `No payment recorded (${formatPeso(amountPaid)}) → Auto-set to UNPAID`;
-                }
-            }
-        }
-
-        function startEditingRecord(recordId) {
-            state.editingRecordId = recordId;
-            renderApp();
-            setTimeout(() => {
-                const editor = document.getElementById('admin-editor-panel');
-                editor?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            }, 50);
-        }
-
-        function startNewRecord(prefillAccountNo = null) {
-            state.editingRecordId = '__NEW__';
-            renderApp();
-            setTimeout(() => {
-                if (prefillAccountNo) {
-                    const accSelect = document.getElementById('ed-account-no');
-                    if (accSelect) {
-                        accSelect.value = prefillAccountNo;
-                        syncConsumerNameToEditor();
-                    }
-                }
-                const editor = document.getElementById('admin-editor-panel');
-                editor?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            }, 50);
-        }
-
-        function cancelEditor() {
-            state.editingRecordId = null;
-            renderApp();
-        }
-
-        function syncConsumerNameToEditor() {
-            const accSelect = document.getElementById('ed-account-no');
-            const nameInput = document.getElementById('ed-full-name');
-            if (!accSelect || !nameInput) return;
-
-            const consumer = state.consumers.find(c => c.accountNo === accSelect.value);
-            if (consumer) {
-                nameInput.value = consumer.fullName;
-            }
-        }
-
-        async function saveAdminRecord(event) {
-            event.preventDefault();
-
-            const accNo = document.getElementById('ed-account-no').value;
-            const fullName = document.getElementById('ed-full-name').value.trim().toUpperCase();
-            const billingMonth = document.getElementById('ed-billing-month').value.trim();
-            const readingDate = document.getElementById('ed-reading-date').value;
-            const prevReading = round2(document.getElementById('ed-prev-reading').value);
-            const currReading = round2(document.getElementById('ed-curr-reading').value);
-            const consumption = round2(document.getElementById('ed-consumption').value);
-            const currentBill = round2(document.getElementById('ed-current-bill').value);
-            const arrears = round2(document.getElementById('ed-arrears').value);
-            const amountPaid = round2(document.getElementById('ed-amount-paid').value);
-            const orNumber = document.getElementById('ed-or-number').value.trim();
-            const paymentDate = document.getElementById('ed-payment-date').value;
-
-            const totalDue = round2(currentBill + arrears);
-            const paymentStatus = computePaymentStatus(amountPaid, totalDue);
-
-            let savedRecord;
-
-            if (state.editingRecordId && state.editingRecordId !== '__NEW__') {
-                const idx = state.records.findIndex(r => r.id === state.editingRecordId);
-                if (idx !== -1) {
-                    savedRecord = {
-                        ...state.records[idx],
-                        accountNo: accNo,
-                        fullName,
-                        billingMonth,
-                        readingDate,
-                        prevReading,
-                        currReading,
-                        consumption,
-                        currentBill,
-                        arrears,
-                        amountPaid,
-                        orNumber,
-                        paymentDate
-                    };
-                    state.records[idx] = savedRecord;
-                }
+            if (pass === ADMIN_PASSCODE) {
+                errorEl.classList.add('hidden');
+                closeAdminModal();
+                // Redirect to your AppSheet Meter Reader App
+                window.location.href = "https://www.appsheet.com/newshortcut/87ae765c-b34a-4743-838b-db42a047f0a4";
             } else {
-                const suffix = String(Math.floor(1000 + Math.random() * 9000));
-                savedRecord = {
-                    id: `BILL-${Date.now().toString().slice(-6)}-${suffix}`,
-                    accountNo: accNo,
-                    fullName,
-                    billingMonth,
-                    readingDate,
-                    prevReading,
-                    currReading,
-                    consumption,
-                    currentBill,
-                    arrears,
-                    amountPaid,
-                    orNumber,
-                    paymentDate
-                };
-                state.records.unshift(savedRecord);
-            }
-
-            state.editingRecordId = null;
-            saveState();
-            renderApp();
-            showToast(`Saved ${savedRecord.billingMonth} (${paymentStatus}) for ${fullName}.`, '✅');
-
-            // Optional POST to configured Google Apps Script Web App URL
-            if (state.sheetConfig.webAppUrl) {
-                try {
-                    await fetch(state.sheetConfig.webAppUrl, {
-                        method: 'POST',
-                        mode: 'no-cors',
-                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                        body: JSON.stringify({
-                            action: 'upsertBillingRecord',
-                            sheetId: state.sheetConfig.sheetId || '',
-                            record: {
-                                ...savedRecord,
-                                totalDue,
-                                balanceDue: computeRemainingBalance(savedRecord),
-                                paymentStatus
-                            }
-                        })
-                    });
-                    showToast('Synced payload to Google Apps Script endpoint.', '☁️');
-                } catch (err) {
-                    console.warn('Webhook sync skipped/failed:', err);
-                }
+                errorEl.textContent = "Invalid Admin Password / PIN.";
+                errorEl.classList.remove('hidden');
             }
         }
 
-        function deleteAdminRecord(recordId) {
-            state.records = state.records.filter(r => r.id !== recordId);
-            if (state.editingRecordId === recordId) {
-                state.editingRecordId = null;
+        function handleLogin(e) {
+            e.preventDefault();
+            const activeContainer = isMobileView ? document.getElementById('phone-frame') : document.getElementById('desktop-view-container');
+            const nameInput = activeContainer.querySelector('#login-name').value.trim().toUpperCase();
+            const passInput = activeContainer.querySelector('#login-pass').value.trim();
+            const errorDiv = activeContainer.querySelector('#login-error');
+
+            const consumer = consumersDB.find(c => c.Full_Name === nameInput && c.PASSEND === passInput);
+
+            if (consumer) {
+                loggedInConsumer = consumer;
+                localStorage.setItem('dalcon_session', JSON.stringify({ consumer: consumer }));
+                errorDiv.classList.add('hidden');
+                loadDashboard(consumer);
+            } else {
+                errorDiv.textContent = "Invalid Full Name or Password/PIN. Please check your credentials.";
+                errorDiv.classList.remove('hidden');
             }
-            saveState();
-            renderApp();
-            showToast('Billing record removed.', '🗑️');
         }
 
-        function saveSheetConfig(event) {
-            event.preventDefault();
-            const urlInput = document.getElementById('cfg-webapp-url');
-            const idInput = document.getElementById('cfg-sheet-id');
-
-            state.sheetConfig = {
-                webAppUrl: (urlInput?.value || '').trim(),
-                sheetId: (idInput?.value || '').trim()
-            };
-            saveState();
-            showToast('Google Sheet / Apps Script configuration saved.', '🔗');
-        }
-
-        /**
-         * View Renderers
-         */
-        function renderLoginView() {
-            return `
-                <section class="w-full flex flex-col items-center justify-center py-2 sm:py-6">
-                    <div class="portal-card w-full max-w-[420px] rounded-2xl p-6 sm:p-8 relative overflow-hidden">
-                        <!-- Top Droplet & Title -->
-                        <div class="text-center mb-6">
-                            <div class="w-11 h-11 mx-auto rounded-xl bg-gradient-to-br from-sky-400/20 to-blue-600/20 border border-sky-400/30 flex items-center justify-center mb-3 shadow-inner">
-                                <svg class="w-5 h-5 text-sky-400" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                                    <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
-                                </svg>
-                            </div>
-                            <h2 class="text-2xl font-bold tracking-tight text-white">Consumer Login</h2>
-                            <p class="text-xs text-sky-300/75 mt-1">Enter your registered credentials to access your portal</p>
-                        </div>
-
-                        <!-- Consumer Login Form -->
-                        <form id="consumer-login-form" onsubmit="handleConsumerLogin(event)" class="space-y-4">
-                            <div>
-                                <label for="consumer-name-input" class="block text-[11px] font-bold uppercase tracking-wider text-sky-400 mb-1.5">
-                                    FULL NAME
-                                </label>
-                                <input type="text" id="consumer-name-input" required autocomplete="off"
-                                    class="cyber-input w-full rounded-xl px-3.5 py-2.5 text-sm">
-                            </div>
-
-                            <div>
-                                <label for="consumer-pin-input" class="block text-[11px] font-bold uppercase tracking-wider text-sky-400 mb-1.5">
-                                    PASSWORD / PIN
-                                </label>
-                                <input type="password" id="consumer-pin-input" required autocomplete="current-password"
-                                    class="cyber-input w-full rounded-xl px-3.5 py-2.5 text-sm">
-                            </div>
-
-                            <div id="consumer-login-error" class="hidden text-xs text-rose-300 bg-rose-500/15 border border-rose-500/30 rounded-xl p-2.5 text-center"></div>
-
-                            <button type="submit" class="primary-gradient-btn w-full py-3 px-4 rounded-xl text-sm font-semibold text-white cursor-pointer mt-1">
-                                Access Portal Dashboard
-                            </button>
-                        </form>
-
-                        <!-- Quick Demo Consumer Hints -->
-                        <div class="mt-5 pt-4 border-t border-sky-900/50">
-                            <p class="text-[11px] text-slate-400 text-center mb-2">Quick Demo Accounts (Click to fill):</p>
-                            <div class="flex flex-wrap items-center justify-center gap-1.5">
-                                <button type="button" onclick="fillQuickConsumer('JUAN DELA CRUZ', '1111')"
-                                    class="text-[11px] px-2.5 py-1 rounded-lg bg-slate-900/90 hover:bg-sky-950/80 text-sky-300 border border-sky-500/25 cursor-pointer transition">
-                                    Juan Dela Cruz (1111)
-                                </button>
-                                <button type="button" onclick="fillQuickConsumer('MARIA SANTOS', '2222')"
-                                    class="text-[11px] px-2.5 py-1 rounded-lg bg-slate-900/90 hover:bg-sky-950/80 text-sky-300 border border-sky-500/25 cursor-pointer transition">
-                                    Maria Santos (2222)
-                                </button>
-                                <button type="button" onclick="fillQuickConsumer('CARLOS REYES', '3333')"
-                                    class="text-[11px] px-2.5 py-1 rounded-lg bg-slate-900/90 hover:bg-sky-950/80 text-sky-300 border border-sky-500/25 cursor-pointer transition">
-                                    Carlos Reyes (3333)
-                                </button>
-                            </div>
-                        </div>
-
-                        <!-- Bottom Admin Login Trigger -->
-                        <div class="mt-5 pt-4 border-t border-sky-900/50 text-center">
-                            <p class="text-[11px] text-slate-400 mb-2">Staff or Meter Reader?</p>
-                            <button type="button" onclick="openAdminModal()"
-                                class="w-full py-2 px-4 rounded-xl text-xs font-semibold text-amber-300 bg-[#071120] hover:bg-amber-950/35 border border-amber-500/30 hover:border-amber-400/50 inline-flex items-center justify-center gap-2 transition cursor-pointer">
-                                <span>🛡️</span>
-                                <span>Admin Login</span>
-                            </button>
-                        </div>
-                    </div>
-                </section>
-            `;
-        }
-
-        function renderConsumerDashboard() {
-            const consumer = state.consumers.find(c => c.accountNo === state.session.accountNo) || {
-                accountNo: state.session.accountNo,
-                fullName: state.session.fullName,
-                purok: 'Dalcon Service Area',
-                meterNo: 'N/A',
-                status: 'Active'
-            };
-
-            const userRecords = state.records
-                .filter(r => r.accountNo === consumer.accountNo)
-                .sort((a, b) => new Date(b.readingDate) - new Date(a.readingDate));
-
-            const latest = userRecords[0] || null;
-            const latestTotalDue = latest ? computeTotalDue(latest) : 0;
-            const latestBalanceDue = latest ? computeRemainingBalance(latest) : 0;
-            const latestStatus = latest ? computePaymentStatus(latest.amountPaid, latestTotalDue) : 'UNPAID';
-
-            const historyRowsHtml = userRecords.length > 0
-                ? userRecords.map(rec => {
-                    const totalDue = computeTotalDue(rec);
-                    const balanceDue = computeRemainingBalance(rec);
-                    const status = computePaymentStatus(rec.amountPaid, totalDue);
-                    return `
-                        <tr class="hover:bg-sky-950/35 transition">
-                            <td class="py-3 px-3 font-medium text-white whitespace-nowrap">${rec.billingMonth}</td>
-                            <td class="py-3 px-3 text-sky-200/85 whitespace-nowrap">${rec.readingDate}</td>
-                            <td class="py-3 px-3 text-slate-300 text-right">${rec.prevReading}</td>
-                            <td class="py-3 px-3 text-white font-medium text-right">${rec.currReading}</td>
-                            <td class="py-3 px-3 text-sky-300 font-semibold text-right whitespace-nowrap">${rec.consumption} cu.m</td>
-                            <td class="py-3 px-3 text-sky-100 text-right whitespace-nowrap">${formatPeso(rec.currentBill)}</td>
-                            <td class="py-3 px-3 text-amber-300 text-right whitespace-nowrap">${formatPeso(rec.arrears)}</td>
-                            <td class="py-3 px-3 text-white font-semibold text-right whitespace-nowrap">${formatPeso(totalDue)}</td>
-                            <td class="py-3 px-3 text-emerald-300 font-semibold text-right whitespace-nowrap">${formatPeso(rec.amountPaid)}</td>
-                            <td class="py-3 px-3 text-amber-300 font-bold text-right whitespace-nowrap">${formatPeso(balanceDue)}</td>
-                            <td class="py-3 px-3 whitespace-nowrap">${getStatusBadgeHtml(status)}</td>
-                        </tr>
-                    `;
-                }).join('')
-                : `<tr><td colspan="11" class="py-8 text-center text-slate-400">No billing or reading records found for this account.</td></tr>`;
-
-            return `
-                <section class="space-y-5">
-                    <!-- Account Profile Banner -->
-                    <div class="portal-card rounded-2xl p-5 sm:p-6">
-                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                            <div>
-                                <div class="flex flex-wrap items-center gap-2">
-                                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-500/15 text-sky-300 border border-sky-400/30">
-                                        ACCOUNT #${consumer.accountNo}
-                                    </span>
-                                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">
-                                        ${consumer.status}
-                                    </span>
-                                </div>
-                                <h2 class="text-xl sm:text-2xl font-bold text-white mt-2">${consumer.fullName}</h2>
-                                <p class="text-xs text-sky-300/80 mt-0.5">
-                                    📍 ${consumer.purok} &bull; <span class="text-slate-300">Meter: ${consumer.meterNo}</span>
-                                </p>
-                            </div>
-
-                            <div class="sm:text-right bg-[#060e1a]/90 border border-sky-500/20 rounded-xl p-3.5 min-w-[180px]">
-                                <p class="text-[10px] uppercase tracking-wider font-bold text-sky-400">Latest Billing Status</p>
-                                <div class="mt-1">${getStatusBadgeHtml(latestStatus)}</div>
-                                <p class="text-[11px] text-slate-400 mt-1.5">Remaining Balance: <span class="text-amber-300 font-bold">${formatPeso(latestBalanceDue)}</span></p>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Latest Reading & Bill Summary Cards -->
-                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-                        <div class="portal-card rounded-2xl p-4">
-                            <p class="text-[11px] uppercase tracking-wider font-semibold text-sky-400">Latest Reading (${latest ? latest.billingMonth : 'N/A'})</p>
-                            <p class="text-2xl font-bold text-white mt-1">${latest ? `${latest.currReading} cu.m` : '0 cu.m'}</p>
-                            <p class="text-xs text-slate-400 mt-1">
-                                Prev: <span class="text-sky-200">${latest ? latest.prevReading : 0}</span> &bull;
-                                Used: <span class="text-sky-300 font-semibold">${latest ? latest.consumption : 0} cu.m</span>
-                            </p>
-                        </div>
-
-                        <div class="portal-card rounded-2xl p-4">
-                            <p class="text-[11px] uppercase tracking-wider font-semibold text-sky-400">Current Bill &amp; Arrears</p>
-                            <p class="text-2xl font-bold text-sky-200 mt-1">${latest ? formatPeso(latest.currentBill) : '₱0.00'}</p>
-                            <p class="text-xs text-amber-300/90 mt-1">Arrears: <span class="font-semibold">${latest ? formatPeso(latest.arrears) : '₱0.00'}</span></p>
-                        </div>
-
-                        <div class="portal-card rounded-2xl p-4">
-                            <p class="text-[11px] uppercase tracking-wider font-semibold text-sky-400">Total Amount Due</p>
-                            <p class="text-2xl font-bold text-white mt-1">${formatPeso(latestTotalDue)}</p>
-                            <p class="text-xs text-emerald-300/90 mt-1">Paid: <span class="font-semibold">${latest ? formatPeso(latest.amountPaid) : '₱0.00'}</span></p>
-                        </div>
-
-                        <div class="portal-card rounded-2xl p-4">
-                            <p class="text-[11px] uppercase tracking-wider font-semibold text-sky-400">Balance Due</p>
-                            <p class="text-2xl font-bold text-amber-300 mt-1">${formatPeso(latestBalanceDue)}</p>
-                            <p class="text-xs text-slate-400 mt-1">Reading Date: ${latest ? latest.readingDate : '-'}</p>
-                        </div>
-                    </div>
-
-                    <!-- Consumer Billing & Payment History Table -->
-                    <div class="portal-card rounded-2xl overflow-hidden">
-                        <div class="px-5 py-4 border-b border-sky-900/50 flex flex-wrap items-center justify-between gap-2 bg-[#081526]/80">
-                            <div>
-                                <h3 class="font-bold text-base text-white">Billing, Reading &amp; Payment History</h3>
-                                <p class="text-xs text-sky-300/75">Complete statement of meter readings, charges, payments &amp; status</p>
-                            </div>
-                            <span class="text-xs font-semibold px-3 py-1 rounded-full bg-sky-500/15 text-sky-200 border border-sky-400/30">
-                                ${userRecords.length} ${userRecords.length === 1 ? 'Record' : 'Records'}
-                            </span>
-                        </div>
-
-                        <div class="overflow-x-auto">
-                            <table class="w-full text-left border-collapse text-xs sm:text-sm">
-                                <thead>
-                                    <tr class="bg-[#060e1a] text-[10px] uppercase tracking-wider text-sky-400 border-b border-sky-900/50">
-                                        <th class="py-3 px-3">Billing Month</th>
-                                        <th class="py-3 px-3">Reading Date</th>
-                                        <th class="py-3 px-3 text-right">Prev</th>
-                                        <th class="py-3 px-3 text-right">Curr</th>
-                                        <th class="py-3 px-3 text-right">Consumption</th>
-                                        <th class="py-3 px-3 text-right">Current Bill</th>
-                                        <th class="py-3 px-3 text-right">Arrears</th>
-                                        <th class="py-3 px-3 text-right">Total Due</th>
-                                        <th class="py-3 px-3 text-right">Paid</th>
-                                        <th class="py-3 px-3 text-right">Balance</th>
-                                        <th class="py-3 px-3">Status</th>
-                                    </tr>
-                                </thead>
-                                <tbody class="divide-y divide-sky-900/35">
-                                    ${historyRowsHtml}
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                </section>
-            `;
-        }
-
-        function renderAdminDashboard() {
-            const totalBilled = state.records.reduce((sum, r) => sum + computeTotalDue(r), 0);
-            const totalPaid = state.records.reduce((sum, r) => sum + round2(r.amountPaid), 0);
-            const totalBalance = state.records.reduce((sum, r) => sum + computeRemainingBalance(r), 0);
-
-            const q = (state.adminSearch || '').trim().toUpperCase();
-            const filteredRecords = state.records.filter(r => {
-                const matchesAccount = state.adminAccountFilter === 'ALL' || r.accountNo === state.adminAccountFilter;
-                if (!matchesAccount) return false;
-                if (!q) return true;
-                const status = computePaymentStatus(r.amountPaid, computeTotalDue(r));
-                return (
-                    r.fullName.toUpperCase().includes(q) ||
-                    r.accountNo.toUpperCase().includes(q) ||
-                    r.billingMonth.toUpperCase().includes(q) ||
-                    (r.orNumber || '').toUpperCase().includes(q) ||
-                    status.includes(q)
-                );
+        function loadDashboard(consumer) {
+            const containers = [document.getElementById('desktop-view-container'), document.getElementById('phone-frame')];
+            
+            containers.forEach(container => {
+                container.querySelector('#login-section').classList.add('hidden');
+                container.querySelector('#dashboard-section').classList.remove('hidden');
             });
 
-            // Determine record being edited or created
-            let activeRec = null;
-            if (state.editingRecordId && state.editingRecordId !== '__NEW__') {
-                activeRec = state.records.find(r => r.id === state.editingRecordId) || null;
-            }
-            const isNewMode = state.editingRecordId === '__NEW__';
-            const defaultConsumer = state.consumers[0] || { accountNo: 'DW-1001', fullName: 'JUAN DELA CRUZ' };
+            document.getElementById('user-badge').classList.remove('hidden');
+            document.getElementById('nav-username').textContent = consumer.Full_Name;
 
-            const edAccountNo = activeRec ? activeRec.accountNo : defaultConsumer.accountNo;
-            const edFullName = activeRec ? activeRec.fullName : defaultConsumer.fullName;
-            const edMonth = activeRec ? activeRec.billingMonth : 'December 2026';
-            const edReadingDate = activeRec ? activeRec.readingDate : new Date().toISOString().split('T')[0];
-            const edPrev = activeRec ? activeRec.prevReading : 0;
-            const edCurr = activeRec ? activeRec.currReading : 0;
-            const edCons = activeRec ? activeRec.consumption : 0;
-            const edBill = activeRec ? activeRec.currentBill : 0;
-            const edArrears = activeRec ? activeRec.arrears : 0;
-            const edPaid = activeRec ? activeRec.amountPaid : 0;
-            const edOr = activeRec ? (activeRec.orNumber || '') : '';
-            const edPayDate = activeRec ? (activeRec.paymentDate || '') : new Date().toISOString().split('T')[0];
+            containers.forEach(container => {
+                let history = readingsDB[consumer.Account_No] || [];
+                history.sort((a, b) => new Date(b.Reading_Date) - new Date(a.Reading_Date));
 
-            const edTotalDue = round2(Number(edBill) + Number(edArrears));
-            const edBalance = round2(Math.max(0, edTotalDue - Number(edPaid)));
-            const edStatus = computePaymentStatus(edPaid, edTotalDue);
+                container.querySelector('#history-count').textContent = `${history.length} records`;
 
-            const accountOptionsHtml = state.consumers.map(c =>
-                `<option value="${c.accountNo}" ${c.accountNo === edAccountNo ? 'selected' : ''}>${c.accountNo} — ${c.fullName}</option>`
-            ).join('');
+                if (history.length > 0) {
+                    const latest = history[0];
+                    container.querySelector('#latest-month').textContent = latest.Billing_Month;
+                    container.querySelector('#latest-date').textContent = formatDate(latest.Reading_Date);
+                    container.querySelector('#latest-prev').textContent = latest.Prev_Reading;
+                    container.querySelector('#latest-pres').textContent = latest.Curr_Reading;
+                    container.querySelector('#latest-consumption').textContent = `${latest.Consumption} cu.m`;
+                    container.querySelector('#latest-amount').textContent = latest.Current_Charge;
+                    
+                    const balanceDueVal = latest.Balance_Due || consumer.Balance_Due || "₱0.00";
+                    if (isZeroBalance(balanceDueVal)) {
+                        container.querySelector('#disp-arrears').textContent = "₱0.00";
+                    } else {
+                        container.querySelector('#disp-arrears').textContent = latest.Arrears || "₱0.00";
+                    }
+                    container.querySelector('#disp-balance').textContent = balanceDueVal;
+                } else {
+                    container.querySelector('#latest-month').textContent = "No Records Found";
+                    container.querySelector('#latest-date').textContent = "N/A";
+                    container.querySelector('#latest-prev').textContent = "0";
+                    container.querySelector('#latest-pres').textContent = "0";
+                    container.querySelector('#latest-consumption').textContent = "0 cu.m";
+                    container.querySelector('#latest-amount').textContent = "₱0.00";
+                    container.querySelector('#disp-arrears').textContent = "₱0.00";
+                    container.querySelector('#disp-balance').textContent = consumer.Balance_Due || "₱0.00";
+                }
 
-            const filterAccountOptionsHtml = `
-                <option value="ALL" ${state.adminAccountFilter === 'ALL' ? 'selected' : ''}>All Consumer Accounts</option>
-                ${state.consumers.map(c =>
-                    `<option value="${c.accountNo}" ${c.accountNo === state.adminAccountFilter ? 'selected' : ''}>${c.accountNo} — ${c.fullName}</option>`
-                ).join('')}
-            `;
+                const tbody = container.querySelector('#history-table-body');
+                tbody.innerHTML = "";
 
-            const recordsRowsHtml = filteredRecords.length > 0
-                ? filteredRecords.map(rec => {
-                    const totalDue = computeTotalDue(rec);
-                    const balanceDue = computeRemainingBalance(rec);
-                    const status = computePaymentStatus(rec.amountPaid, totalDue);
-                    const isBeingEdited = state.editingRecordId === rec.id;
+                if (history.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="9" class="text-center py-6 text-cyan-400/60">No billing history available yet.</td></tr>`;
+                    return;
+                }
 
-                    return `
-                        <tr class="${isBeingEdited ? 'bg-amber-500/10' : 'hover:bg-sky-950/35'} transition">
-                            <td class="py-2.5 px-3 font-mono text-xs text-amber-300 font-semibold whitespace-nowrap">${rec.accountNo}</td>
-                            <td class="py-2.5 px-3 font-semibold text-white whitespace-nowrap">${rec.fullName}</td>
-                            <td class="py-2.5 px-3 text-sky-100 whitespace-nowrap">${rec.billingMonth}</td>
-                            <td class="py-2.5 px-3 text-sky-300 font-medium text-right whitespace-nowrap">${rec.consumption} cu.m</td>
-                            <td class="py-2.5 px-3 text-sky-100 text-right whitespace-nowrap">${formatPeso(rec.currentBill)}</td>
-                            <td class="py-2.5 px-3 text-amber-300 text-right whitespace-nowrap">${formatPeso(rec.arrears)}</td>
-                            <td class="py-2.5 px-3 text-white font-semibold text-right whitespace-nowrap">${formatPeso(totalDue)}</td>
-                            <td class="py-2.5 px-3 text-emerald-300 font-bold text-right whitespace-nowrap">${formatPeso(rec.amountPaid)}</td>
-                            <td class="py-2.5 px-3 text-amber-300 font-bold text-right whitespace-nowrap">${formatPeso(balanceDue)}</td>
-                            <td class="py-2.5 px-3 whitespace-nowrap">${getStatusBadgeHtml(status)}</td>
-                            <td class="py-2.5 px-3 text-xs text-slate-300 whitespace-nowrap">
-                                ${rec.orNumber ? `<span class="font-mono text-sky-200">${rec.orNumber}</span>` : '<span class="text-slate-500">—</span>'}
-                                ${rec.paymentDate ? `<span class="text-slate-400 ml-1">(${rec.paymentDate})</span>` : ''}
-                            </td>
-                            <td class="py-2.5 px-3 text-right whitespace-nowrap">
-                                <div class="inline-flex items-center gap-1.5">
-                                    <button type="button" onclick="startEditingRecord('${rec.id}')"
-                                        class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-sky-500/15 hover:bg-sky-500/25 text-sky-200 border border-sky-400/35 cursor-pointer transition">
-                                        Edit / Pay
-                                    </button>
-                                    <button type="button" onclick="deleteAdminRecord('${rec.id}')"
-                                        class="px-2 py-1 rounded-lg text-xs font-semibold bg-rose-500/10 hover:bg-rose-500/25 text-rose-300 border border-rose-500/25 cursor-pointer transition"
-                                        title="Delete Record">
-                                        ✕
-                                    </button>
-                                </div>
-                            </td>
-                        </tr>
+                history.forEach(item => {
+                    const tr = document.createElement('tr');
+                    tr.className = "hover:bg-cyan-900/20 transition border-b border-cyan-500/10";
+                    tr.innerHTML = `
+                        <td class="py-2.5 px-3 font-medium text-white">${formatDate(item.Reading_Date)}</td>
+                        <td class="py-2.5 px-3 text-cyan-200">${item.Prev_Reading}</td>
+                        <td class="py-2.5 px-3 text-white font-medium">${item.Curr_Reading}</td>
+                        <td class="py-2.5 px-3 text-cyan-300 font-semibold">${item.Consumption} cu.m</td>
+                        <td class="py-2.5 px-3 text-cyan-100">${item.Current_Charge}</td>
+                        <td class="py-2.5 px-3 text-amber-300">${item.Arrears}</td>
+                        <td class="py-2.5 px-3 text-emerald-300 font-semibold">${item.Amount_Due}</td>
+                        <td class="py-2.5 px-3 text-cyan-200">${item.Amount_Paid}</td>
+                        <td class="py-2.5 px-3 text-amber-400 font-semibold">${item.Balance_Due}</td>
                     `;
-                }).join('')
-                : `<tr><td colspan="12" class="py-8 text-center text-slate-400">No billing records match your filter.</td></tr>`;
-
-            return `
-                <section class="space-y-5">
-                    <!-- Admin Top Header & Actions -->
-                    <div class="portal-card rounded-2xl p-5 sm:p-6">
-                        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                            <div>
-                                <div class="flex flex-wrap items-center gap-2">
-                                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-300 border border-amber-400/35">
-                                        🛡️ ADMIN BILLING &amp; PAYMENT CONSOLE
-                                    </span>
-                                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-sky-500/15 text-sky-300 border border-sky-400/25">
-                                        Auto Status: PAID / PARTIAL / UNPAID
-                                    </span>
-                                </div>
-                                <h2 class="text-xl sm:text-2xl font-bold text-white mt-2">Billing, Meter Readings &amp; Payment Management</h2>
-                                <p class="text-xs text-sky-300/75 mt-0.5">
-                                    Entering <span class="text-emerald-300 font-semibold">Amount Paid</span> automatically sets status to <span class="font-mono text-white">PAID</span> when full amount is covered or <span class="font-mono text-white">PARTIAL</span> when partially paid.
-                                </p>
-                            </div>
-
-                            <div class="flex flex-wrap items-center gap-2">
-                                <button type="button" onclick="startNewRecord()"
-                                    class="primary-gradient-btn px-3.5 py-2 rounded-xl text-xs font-semibold text-white cursor-pointer">
-                                    + Add Bill / Reading
-                                </button>
-                                <button type="button" onclick="resetDemoData()"
-                                    class="px-3 py-2 rounded-xl text-xs font-semibold text-slate-200 bg-slate-900/90 hover:bg-slate-800 border border-sky-500/25 cursor-pointer transition">
-                                    Reset Demo Data
-                                </button>
-                            </div>
-                        </div>
-
-                        <!-- Admin Summary KPIs -->
-                        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mt-5">
-                            <div class="bg-[#060e1a] border border-sky-900/60 rounded-xl p-3.5">
-                                <p class="text-[10px] uppercase tracking-wider font-bold text-sky-400">Active Consumers</p>
-                                <p class="text-xl sm:text-2xl font-bold text-white mt-1">${state.consumers.length}</p>
-                            </div>
-                            <div class="bg-[#060e1a] border border-sky-900/60 rounded-xl p-3.5">
-                                <p class="text-[10px] uppercase tracking-wider font-bold text-sky-400">Total Amount Due</p>
-                                <p class="text-xl sm:text-2xl font-bold text-sky-200 mt-1">${formatPeso(totalBilled)}</p>
-                            </div>
-                            <div class="bg-[#060e1a] border border-sky-900/60 rounded-xl p-3.5">
-                                <p class="text-[10px] uppercase tracking-wider font-bold text-emerald-400">Total Collected</p>
-                                <p class="text-xl sm:text-2xl font-bold text-emerald-300 mt-1">${formatPeso(totalPaid)}</p>
-                            </div>
-                            <div class="bg-[#060e1a] border border-sky-900/60 rounded-xl p-3.5">
-                                <p class="text-[10px] uppercase tracking-wider font-bold text-amber-400">Total Balance Due</p>
-                                <p class="text-xl sm:text-2xl font-bold text-amber-300 mt-1">${formatPeso(totalBalance)}</p>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Payment & Billing Editor Panel (Shown when editing or adding a record) -->
-                    ${state.editingRecordId ? `
-                        <div id="admin-editor-panel" class="portal-card rounded-2xl p-5 sm:p-6 border border-amber-400/40">
-                            <div class="flex items-center justify-between gap-3 mb-4 pb-3 border-b border-sky-900/50">
-                                <div>
-                                    <h3 class="text-base sm:text-lg font-bold text-white">
-                                        ${isNewMode ? 'Add New Consumer Bill & Reading' : `Edit Billing & Post Payment (${activeRec?.id})`}
-                                    </h3>
-                                    <p class="text-xs text-slate-400">Status updates automatically as you enter Amount Paid</p>
-                                </div>
-                                <button type="button" onclick="cancelEditor()"
-                                    class="text-xs text-slate-300 hover:text-white px-3 py-1.5 rounded-lg bg-slate-800/80 cursor-pointer">
-                                    Cancel
-                                </button>
-                            </div>
-
-                            <form onsubmit="saveAdminRecord(event)" class="space-y-4">
-                                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-                                    <div>
-                                        <label for="ed-account-no" class="block text-[11px] font-bold uppercase tracking-wider text-sky-400 mb-1">Consumer Account</label>
-                                        <select id="ed-account-no" onchange="syncConsumerNameToEditor()" class="cyber-input w-full rounded-xl px-3 py-2 text-sm">
-                                            ${accountOptionsHtml}
-                                        </select>
-                                    </div>
-                                    <div>
-                                        <label for="ed-full-name" class="block text-[11px] font-bold uppercase tracking-wider text-sky-400 mb-1">Consumer Name</label>
-                                        <input type="text" id="ed-full-name" required value="${edFullName}" class="cyber-input w-full rounded-xl px-3 py-2 text-sm">
-                                    </div>
-                                    <div>
-                                        <label for="ed-billing-month" class="block text-[11px] font-bold uppercase tracking-wider text-sky-400 mb-1">Billing Month</label>
-                                        <input type="text" id="ed-billing-month" required value="${edMonth}" class="cyber-input w-full rounded-xl px-3 py-2 text-sm">
-                                    </div>
-                                    <div>
-                                        <label for="ed-reading-date" class="block text-[11px] font-bold uppercase tracking-wider text-sky-400 mb-1">Reading Date</label>
-                                        <input type="date" id="ed-reading-date" required value="${edReadingDate}" class="cyber-input w-full rounded-xl px-3 py-2 text-sm">
-                                    </div>
-                                </div>
-
-                                <div class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-6 gap-3.5">
-                                    <div>
-                                        <label for="ed-prev-reading" class="block text-[11px] font-bold uppercase tracking-wider text-sky-400 mb-1">Prev Reading</label>
-                                        <input type="number" step="0.01" min="0" id="ed-prev-reading" value="${edPrev}" oninput="autoCalculateAdminEditor()" class="cyber-input w-full rounded-xl px-3 py-2 text-sm">
-                                    </div>
-                                    <div>
-                                        <label for="ed-curr-reading" class="block text-[11px] font-bold uppercase tracking-wider text-sky-400 mb-1">Curr Reading</label>
-                                        <input type="number" step="0.01" min="0" id="ed-curr-reading" value="${edCurr}" oninput="autoCalculateAdminEditor()" class="cyber-input w-full rounded-xl px-3 py-2 text-sm">
-                                    </div>
-                                    <div>
-                                        <label for="ed-consumption" class="block text-[11px] font-bold uppercase tracking-wider text-sky-400 mb-1">Consumption</label>
-                                        <input type="number" step="0.01" min="0" id="ed-consumption" value="${edCons}" oninput="autoCalculateAdminEditor()" class="cyber-input w-full rounded-xl px-3 py-2 text-sm">
-                                    </div>
-                                    <div>
-                                        <label for="ed-current-bill" class="block text-[11px] font-bold uppercase tracking-wider text-sky-400 mb-1">Current Bill (₱)</label>
-                                        <input type="number" step="0.01" min="0" id="ed-current-bill" required value="${Number(edBill).toFixed(2)}"
-                                            oninput="this.dataset.manualOverride='true'; autoCalculateAdminEditor()" class="cyber-input w-full rounded-xl px-3 py-2 text-sm">
-                                    </div>
-                                    <div>
-                                        <label for="ed-arrears" class="block text-[11px] font-bold uppercase tracking-wider text-amber-300 mb-1">Arrears (₱)</label>
-                                        <input type="number" step="0.01" min="0" id="ed-arrears" required value="${Number(edArrears).toFixed(2)}"
-                                            oninput="autoCalculateAdminEditor()" class="cyber-input w-full rounded-xl px-3 py-2 text-sm">
-                                    </div>
-                                    <div>
-                                        <label for="ed-amount-paid" class="block text-[11px] font-bold uppercase tracking-wider text-emerald-300 mb-1">Amount Paid (₱)</label>
-                                        <input type="number" step="0.01" min="0" id="ed-amount-paid" required value="${Number(edPaid).toFixed(2)}"
-                                            oninput="autoCalculateAdminEditor()" class="cyber-input w-full rounded-xl px-3 py-2 text-sm font-bold text-emerald-300 border-emerald-500/40">
-                                    </div>
-                                </div>
-
-                                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-                                    <div>
-                                        <label for="ed-or-number" class="block text-[11px] font-bold uppercase tracking-wider text-sky-400 mb-1">OR / Receipt No.</label>
-                                        <input type="text" id="ed-or-number" value="${edOr}" placeholder="e.g. OR-90700" class="cyber-input w-full rounded-xl px-3 py-2 text-sm">
-                                    </div>
-                                    <div>
-                                        <label for="ed-payment-date" class="block text-[11px] font-bold uppercase tracking-wider text-sky-400 mb-1">Payment Date</label>
-                                        <input type="date" id="ed-payment-date" value="${edPayDate}" class="cyber-input w-full rounded-xl px-3 py-2 text-sm">
-                                    </div>
-                                    <div>
-                                        <label for="ed-payment-status" class="block text-[11px] font-bold uppercase tracking-wider text-sky-400 mb-1">Payment Status (Auto)</label>
-                                        <select id="ed-payment-status" class="cyber-input w-full rounded-xl px-3 py-2 text-sm font-bold">
-                                            <option value="PAID" ${edStatus === 'PAID' ? 'selected' : ''}>PAID</option>
-                                            <option value="PARTIAL" ${edStatus === 'PARTIAL' ? 'selected' : ''}>PARTIAL</option>
-                                            <option value="UNPAID" ${edStatus === 'UNPAID' ? 'selected' : ''}>UNPAID</option>
-                                        </select>
-                                    </div>
-                                </div>
-
-                                <!-- Live Calculated Summary Strip -->
-                                <div class="bg-[#060e1a] border border-sky-900/60 rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                                    <div class="flex flex-wrap items-center gap-4 text-xs">
-                                        <span>Total Due: <strong id="ed-total-due" class="text-white text-sm">${formatPeso(edTotalDue)}</strong></span>
-                                        <span>Remaining Balance: <strong id="ed-balance-due" class="text-amber-300 text-sm">${formatPeso(edBalance)}</strong></span>
-                                    </div>
-                                    <p id="ed-status-hint" class="text-xs font-semibold ${edStatus === 'PAID' ? 'text-emerald-300' : edStatus === 'PARTIAL' ? 'text-amber-300' : 'text-rose-300'}">
-                                        ${
-                                            edStatus === 'PAID'
-                                                ? `Full amount covered (${formatPeso(edPaid)} >= ${formatPeso(edTotalDue)}) → Auto-set to PAID`
-                                                : edStatus === 'PARTIAL'
-                                                    ? `Partial payment (${formatPeso(edPaid)} of ${formatPeso(edTotalDue)}) → Auto-set to PARTIAL`
-                                                    : `No payment recorded (${formatPeso(edPaid)}) → Auto-set to UNPAID`
-                                        }
-                                    </p>
-                                </div>
-
-                                <div class="flex justify-end gap-2.5 pt-1">
-                                    <button type="button" onclick="cancelEditor()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-300 bg-slate-800/80 hover:bg-slate-700 cursor-pointer">
-                                        Cancel
-                                    </button>
-                                    <button type="submit" class="primary-gradient-btn px-5 py-2 rounded-xl text-xs font-semibold text-white cursor-pointer">
-                                        Save Billing &amp; Payment
-                                    </button>
-                                </div>
-                            </form>
-                        </div>
-                    ` : ''}
-
-                    <!-- Filter Bar & Billing/Payment Table -->
-                    <div class="portal-card rounded-2xl overflow-hidden">
-                        <div class="px-5 py-4 border-b border-sky-900/50 bg-[#081526]/80 flex flex-col md:flex-row md:items-center justify-between gap-3">
-                            <div>
-                                <h3 class="font-bold text-base text-white">All Consumer Billing, Reading &amp; Payment Records</h3>
-                                <p class="text-xs text-sky-300/75">Showing ${filteredRecords.length} of ${state.records.length} records</p>
-                            </div>
-
-                            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-                                <select onchange="state.adminAccountFilter = this.value; renderApp();" class="cyber-input rounded-xl px-3 py-2 text-xs">
-                                    ${filterAccountOptionsHtml}
-                                </select>
-                                <input type="text" value="${state.adminSearch}" oninput="state.adminSearch = this.value; renderApp();"
-                                    placeholder="Search name, account, OR, status..."
-                                    class="cyber-input rounded-xl px-3.5 py-2 text-xs sm:w-56">
-                            </div>
-                        </div>
-
-                        <div class="overflow-x-auto">
-                            <table class="w-full text-left border-collapse text-xs sm:text-sm">
-                                <thead>
-                                    <tr class="bg-[#060e1a] text-[10px] uppercase tracking-wider text-sky-400 border-b border-sky-900/50">
-                                        <th class="py-3 px-3">Account</th>
-                                        <th class="py-3 px-3">Consumer</th>
-                                        <th class="py-3 px-3">Month</th>
-                                        <th class="py-3 px-3 text-right">Cons.</th>
-                                        <th class="py-3 px-3 text-right">Bill</th>
-                                        <th class="py-3 px-3 text-right">Arrears</th>
-                                        <th class="py-3 px-3 text-right">Total Due</th>
-                                        <th class="py-3 px-3 text-right">Paid</th>
-                                        <th class="py-3 px-3 text-right">Balance</th>
-                                        <th class="py-3 px-3">Status</th>
-                                        <th class="py-3 px-3">OR / Date</th>
-                                        <th class="py-3 px-3 text-right">Action</th>
-                                    </tr>
-                                </thead>
-                                <tbody class="divide-y divide-sky-900/35">
-                                    ${recordsRowsHtml}
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-
-                    <!-- Optional Google Sheets / Apps Script Webhook Config -->
-                    <div class="portal-card rounded-2xl p-5">
-                        <div class="mb-3">
-                            <h3 class="text-sm font-bold text-white">Google Sheets / Apps Script Sync Endpoint (Optional)</h3>
-                            <p class="text-xs text-slate-400 mt-0.5">
-                                When configured, saving a billing or payment update also sends a JSON <code class="text-sky-300">POST</code> payload to your Web App URL.
-                            </p>
-                        </div>
-                        <form onsubmit="saveSheetConfig(event)" class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
-                            <div class="md:col-span-6">
-                                <label for="cfg-webapp-url" class="block text-[10px] font-bold uppercase tracking-wider text-sky-400 mb-1">
-                                    Google Apps Script Web App URL
-                                </label>
-                                <input type="url" id="cfg-webapp-url" value="${state.sheetConfig.webAppUrl || ''}"
-                                    placeholder="https://script.google.com/macros/s/.../exec"
-                                    class="cyber-input w-full rounded-xl px-3 py-2 text-xs">
-                            </div>
-                            <div class="md:col-span-4">
-                                <label for="cfg-sheet-id" class="block text-[10px] font-bold uppercase tracking-wider text-sky-400 mb-1">
-                                    Spreadsheet ID (Optional)
-                                </label>
-                                <input type="text" id="cfg-sheet-id" value="${state.sheetConfig.sheetId || ''}"
-                                    placeholder="1pNtJGUek6pJN_EDs11ALR9NjNAW29ov04oHNFolKfQQ"
-                                    class="cyber-input w-full rounded-xl px-3 py-2 text-xs font-mono">
-                            </div>
-                            <div class="md:col-span-2">
-                                <button type="submit" class="w-full py-2 px-3 rounded-xl text-xs font-semibold bg-sky-600/80 hover:bg-sky-500 text-white cursor-pointer transition">
-                                    Save Config
-                                </button>
-                            </div>
-                        </form>
-                    </div>
-                </section>
-            `;
+                    tbody.appendChild(tr);
+                });
+            });
         }
 
-        /**
-         * Master App Renderer
-         */
-        function renderApp() {
-            updateHeaderSession();
-            applyMobilePreviewLayout();
-
-            const root = document.getElementById('app-root');
-            if (!root) return;
-
-            if (!state.session) {
-                root.innerHTML = renderLoginView();
-            } else if (state.session.role === 'admin') {
-                root.innerHTML = renderAdminDashboard();
-            } else {
-                root.innerHTML = renderConsumerDashboard();
-            }
+        function logout() {
+            loggedInConsumer = null;
+            localStorage.removeItem('dalcon_session');
+            const containers = [document.getElementById('desktop-view-container'), document.getElementById('phone-frame')];
+            containers.forEach(container => {
+                container.querySelector('#dashboard-section').classList.add('hidden');
+                container.querySelector('#login-section').classList.remove('hidden');
+                container.querySelector('#login-form').reset();
+            });
+            document.getElementById('user-badge').classList.add('hidden');
         }
 
-        // Close admin modal on Escape key
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape') {
-                closeAdminModal();
-            }
-        });
-
-        // Initialize on load
-        window.addEventListener('DOMContentLoaded', () => {
-            loadState();
-            renderApp();
-        });
+        window.onload = initApp;
     </script>
 </body>
 </html>
